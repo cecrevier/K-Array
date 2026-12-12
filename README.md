@@ -30,7 +30,7 @@ Browse **160 factory EQS files** from the archived K-array preset collection and
 
 ### Original KA10 preset bank
 
-The bank originally contained 16 slots. Fifteen factory EQS files were matched by name and speaker configuration. Slot 13 uses the KA10 rev PD factory choice, KP52. The original inventory recorded KMT18P in that slot. Exact DSP coefficient matches remain unverified.
+The table lists the 16 preset slots and links to the archived KA10 factory EQS files.
 
 | Slot | Preset | KA10 manufacturer preset |
 | --- | --- | --- |

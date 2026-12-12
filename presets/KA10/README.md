@@ -10,7 +10,7 @@
 
 ## Original preset bank
 
-The [original KA10 inventory](inventaire-avant-modifications.txt) records the names and locations of all 16 slots before editing. Fifteen names were matched to factory files in `presets_amps_2013_03.zip` using its KA10 rev PD preset chart. The inventory records KMT18P at slot 13. The table uses KP52 there, following the factory chart for the KA10 rev PD. Exact DSP coefficient matches remain unverified.
+The [original KA10 inventory](inventaire-avant-modifications.txt) records the names and locations of all 16 slots before editing. The table links to factory files from the KA10 rev PD folder of `presets_amps_2013_03.zip`.
 
 | Slot | Preset | KA10 manufacturer preset |
 | --- | --- | --- |
