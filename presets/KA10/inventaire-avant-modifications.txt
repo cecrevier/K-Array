@@ -1,0 +1,20 @@
+Preset names read from KA10, ID 01
+Firmware 2.6.0
+This inventory records preset names and slot positions. It does not contain the DSP coefficients stored in the amplifier.
+
+Group 1, position 1   KZ
+Group 1, position 2   KZ+KU
+Group 1, position 3   KV
+Group 1, position 4   KV+KU
+Group 2, position 1   KT20
+Group 2, position 2   KT22
+Group 2, position 3   KT+KS
+Group 2, position 4   KT+KU
+Group 3, position 1   KT2+KU
+Group 3, position 2   KU36
+Group 3, position 3   KK52
+Group 3, position 4   KK102
+Group 4, position 1   KMT18P
+Group 4, position 2   K52+KU
+Group 4, position 3   K52+KS
+Group 4, position 4   K52+M2

@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ka-dsp-manager"
+version = "0.5.5"
+description = "EQS preset editor and RS-485 manager for legacy K-array amplifiers"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["pyserial==3.5"]
+
+[project.gui-scripts]
+ka-dsp-manager = "ka_studio.app:main"
+ka-studio = "ka_studio.app:main"
+
+[tool.setuptools]
+packages = ["ka_studio", "ka_studio.preset_files"]
+package-dir = { "ka_studio.preset_files" = "presets/KA10" }
+include-package-data = false
+
+[tool.setuptools.package-data]
+ka_studio = ["assets/*"]
+"ka_studio.preset_files" = ["*/*.EQS", "*/*.eqs"]

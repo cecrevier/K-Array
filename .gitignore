@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.DS_Store
+build/
+dist/
+*.spec
+*.[Ee][Qq][Ss]
+!/presets/KA10/**/*.[Ee][Qq][Ss]
+*.[Ww][Aa][Vv]
+KA10-ID*-inventaire.txt

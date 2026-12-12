@@ -1,0 +1,43 @@
+name: Build KA-DSP Manager
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-14
+            artifact: KA-DSP-Manager-macOS-arm64
+            path: dist/KA-DSP-Manager-macOS.zip
+          - os: windows-latest
+            artifact: KA-DSP-Manager-Windows-x64
+            path: dist/KA-DSP-Manager.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install . pyinstaller
+      - run: python -m unittest discover -s tests -v
+      - if: runner.os == 'macOS'
+        run: |
+          python -m PyInstaller --clean --noconfirm --paths . --add-data "presets/KA10:ka_studio/preset_files" --add-data "ka_studio/assets:ka_studio/assets" --icon ka_studio/assets/app.icns --windowed --name KA-DSP-Manager --osx-bundle-identifier org.ka-dsp-manager.desktop ka_studio/__main__.py
+          ditto -c -k --sequesterRsrc --keepParent dist/KA-DSP-Manager.app dist/KA-DSP-Manager-macOS.zip
+      - if: runner.os == 'Windows'
+        run: python -m PyInstaller --clean --noconfirm --paths . --add-data "presets/KA10:ka_studio/preset_files" --add-data "ka_studio/assets:ka_studio/assets" --icon ka_studio/assets/app.ico --onefile --windowed --name KA-DSP-Manager ka_studio/__main__.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.path }}
+          if-no-files-found: error
