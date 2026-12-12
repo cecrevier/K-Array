@@ -4,19 +4,52 @@
 
 **Compatibility.** KA10 firmware 2.6.0 has been tested. Read/write is enabled when the amplifier identifies as `EKA10` or `KA10` in DSP mode 0. Units returning `MXV` support bank and status reads. Other KA models and first-generation KMT units still need hardware verification model by model.
 
-The product mark and wordmark come from K-array. [K-array KA10 product page](https://www.k-array.com/en/product/ka10)
-
 ![KA-DSP Manager showing both channels and the EQ filter table](docs/ka-dsp-manager.jpg)
+
+[Downloads](#downloads) · [KA10 wiring](#wire-the-ka10-over-rs-485) · [Features](#features) · [Preset library](presets/KA10/) · [Hardware limits](#hardware-limits)
+
+## Downloads
+
+| System | Package |
+| --- | --- |
+| macOS, Apple Silicon | ZIP with the KA-DSP Manager application |
+| Windows x64 | Standalone executable |
+| Windows with Python, including Windows on ARM | Source package and `Launch-KA-DSP-Manager.cmd` |
+
+The application binaries are unsigned. The source package requires Python 3.9 or later and Tk 8.6 or later. [GitHub Releases](https://github.com/cecrevier/K-Array/releases) · [Python downloads](https://www.python.org/downloads/)
+
+## Wire the KA10 over RS-485
+
+| KA10 rear panel with RS-485 sockets | K-array K-USB, official adapter for reference |
+| --- | --- |
+| [![KA10 rear panel with the two RS-485 sockets labelled](docs/ka10-rear-panel.png)](docs/ka10-rear-panel.png) | [![K-array K-USB interface and RJ45 adapters](docs/k-array-k-usb.png)](docs/k-array-k-usb.png) |
+
+The bench setup used an **FTDI USB-to-RS-485 adapter** with screw terminals and a separate T568B cable. The K-USB pictured above is K-array’s accessory. [KA10 manual, p. 9](https://public-files.k-array.com/downloads/user_guides/ka/KA10_manual_eng_revB.pdf#page=9) · [K-array K-USB photo](https://www.k-array.com/en/accessory/k-usb)
+
+| RJ45 pins on the KA10 | T568B conductors | Connect to |
+| --- | --- | --- |
+| 1 and 8 | White/orange and brown | Signal GND |
+| 3 and 6 | White/green and green | DATA− (KA10 DATA A−) |
+| 4 and 5 | Blue and white/blue | DATA+ (KA10 DATA B+) |
+| 2 and 7 | Orange and white/brown | Isolate each wire |
+
+```mermaid
+flowchart LR
+    Mac["Mac or Windows"] ---|"USB"| FTDI["FTDI USB–RS-485"]
+    FTDI ---|"GND → 1 and 8<br/>DATA− → 3 and 6<br/>DATA+ → 4 and 5"| KA10["KA10 RS-485 RJ45"]
+```
+
+1. Power off and unplug the amplifier and disconnect the USB adapter before wiring. Verify the T568B contacts with a continuity meter. At the terminal block, land the two wires for each signal together or splice each pair to a short pigtail. Isolate unused wires.
+2. Verify DATA+ and DATA− against your adapter’s markings or datasheet. A/B labels vary by manufacturer. Check that the two data signals and signal ground are isolated from each other. Use the KA10’s rear **RS-485** jack and keep the cable away from Ethernet and PoE ports.
+3. Reconnect and power up the KA10 in normal operating mode. Select its front-panel ID, such as **01**. The app uses **19,200 baud**. Pick the serial port as described below and click **Read**.
+
+[Detailed wiring and troubleshooting guide](docs/ka10-rs485.md) · [KA10 manual wiring diagram, p. 14](https://public-files.k-array.com/downloads/user_guides/ka/KA10_manual_eng_revB.pdf#page=14)
 
 ## Start on macOS or Windows
 
-Download the macOS app for Apple Silicon or the Windows package with the Python launcher from [GitHub Releases](https://github.com/cecrevier/K-Array/releases). The build workflow also produces a Windows executable for x64 under **Actions → Build KA-DSP Manager → Artifacts**. The binaries are unsigned.
-
-The same interface also runs from source with Python 3.9 or later and Tk 8.6 or later. [Official Python downloads](https://www.python.org/downloads/)
-
 ### Windows
 
-Extract the source folder and double-click [Launch-KA-DSP-Manager.cmd](Launch-KA-DSP-Manager.cmd). It prepares the Python environment on first launch. You can also run these commands in PowerShell from the project folder.
+Run the standalone executable on Windows x64. With the source ZIP, extract the folder and double-click [Launch-KA-DSP-Manager.cmd](Launch-KA-DSP-Manager.cmd). It prepares the Python environment on first launch. To launch from PowerShell in the project folder, run:
 
 ```powershell
 py -m venv .venv
@@ -24,11 +57,11 @@ py -m venv .venv
 .\.venv\Scripts\python.exe -m ka_studio
 ```
 
-Plug in your USB–RS-485 adapter and select it in **COM port**. Click **Refresh** after plugging in the adapter, or type its port name, such as `COM7`. Windows Device Manager lists the number under **Ports (COM & LPT)** once the adapter driver recognizes the device. In Parallels, assign the USB adapter to the Windows VM. The source version also runs with ARM64 Python and a compatible ARM64 Windows driver.
+Plug in your USB–RS-485 adapter and find it under **Device Manager → Ports (COM & LPT)**. Click **Refresh** in the app and choose the same number in **COM port**, such as `COM7`. In Parallels, assign the USB adapter to Windows. If the VM runs Windows on ARM, use ARM64 Python and the matching ARM64 FTDI VCP driver. [FTDI VCP drivers](https://ftdichip.com/drivers/vcp-drivers/)
 
 ### macOS
 
-Run these commands in Terminal from the project folder.
+Extract the Apple Silicon ZIP and open **KA-DSP Manager**. To run from source, use these commands from the project folder.
 
 ```sh
 python3 -m venv .venv
@@ -38,38 +71,53 @@ python3 -m venv .venv
 
 Select the adapter in **USB serial port**. Its name often starts with `/dev/cu.usbserial-`. Close any other application using that port before connecting.
 
-[KA10 wiring guide with T568B pinout and FTDI setup](docs/ka10-rs485.md)
+## Features
 
-## Read and edit presets
+### Preset bank and file workflow
 
-1. Enter the amplifier ID, such as `01`, and click **Read** in the top bar. The app retrieves the 16 slot names, the active slot, the firmware version and protection status. **Export inventory** saves those details as JSON.
-2. Select a slot to open its matching **Library EQS** if one is available. The preview is the archived file matched by name. For KU210 the library uses the latest requested +10 dB bench version. **Open EQS…** lets you choose another file and keeps it open while you select its destination slot. Double-click a bank row to return to its library file. **Edit name…** stages a label of up to five ASCII characters.
-3. Choose **Channel 1**, **Channel 2** or **Both channels** to compare their responses. Drag a graph point or double-click **Frequency**, **Gain**, **Bandwidth** or **Q** to edit that cell. Press **Enter** to apply or **Esc** to cancel. Double-click the filter type to open all its settings.
-4. Click **Write** in the top bar. Confirm the amplifier ID, slot and changes you want to send. Mute the input before writing DSP settings. **Write** can send an edited library EQS, a manually opened EQS, a staged name or both a file and a name. **Recall** separately loads a stored slot on the amplifier.
+| Control | What it does |
+| --- | --- |
+| **Read** | Reads the amplifier’s 16 slot names, active slot, firmware and protection status. |
+| **Select a slot** | Loads its matching local **Library EQS** if available. The library includes the original bank inventory, factory presets such as KK102 and KL18, and custom KU210 presets for 4 Ω. KU210 opens the +10 dB bench variant. Other gain versions are available as files. |
+| **Open EQS…** | Loads a local file with or without an amplifier connected. A manually opened file stays in the editor while you select a destination. Double-click a bank row to switch back to the matching library file. |
+| **Save as…** | Saves an editable EQS file. The graph draws the last saved response as thin reference curves while you make changes. |
+| **Edit name…** | Stages a new label of up to five ASCII characters for the selected slot. |
+| **Write** | Sends an edited library preset, a manually opened EQS file, a staged name or both the file and the name. The dialog identifies the amplifier and destination slot before sending. The app checks the bank against the last read and verifies acknowledgements. Mute the audio input before writing. |
+| **Recall** | Loads a stored preset on a supported amplifier. |
+| **Export inventory** | Saves the model and status information and slot names as JSON. The EQS coefficients come from local files. |
+| **Monitor status** | Polls the amplifier status and active slot about every two seconds. |
 
-The uploader compares the preset names before transferring and checks the amplifier's acknowledgments. **Read** and the JSON inventory report names and status. Open an EQS file to edit coefficients. Keep copies of your original EQS files.
+[Browse the KA10 preset library and original slot inventory](presets/KA10/)
 
-The model query can return `MXV` on the KA10. With no model name in that reply, the app displays the bank and status in **Read-only** mode.
+### Interactive EQ and channel controls
 
-[KA10 preset library and original slot inventory](presets/KA10/)
+- **Graph.** View Channel 1, Channel 2 or both. Hover over the plot to read the frequency and calculated response. Drag a filter point horizontally to adjust frequency and vertically to adjust gain where applicable. Double-click open space to add a parametric filter.
+- **Filter table.** View nine recognized sections per channel, including empty rows. Double-click frequency in Hz, gain in dB, bandwidth in octaves or Q to edit that value. Double-click the filter type to change the type and its settings. **Enter** applies an edit and **Esc** cancels it. Drag the divider or use **Expand table** for more space.
+- **Add, remove and undo.** **Add filter** uses an empty section. Click **×** on a row to clear its section. **Undo** and **Redo** also work for point edits and channel copies.
+- **Edit or copy channels.** In both-channel view, select a row or point to choose its channel. **Edit both channels** applies the edit at the matching section number on each channel. **Copy channel** copies all nine sections, including the gain sections, in either direction. The editor treats Channel 1 and Channel 2 as EQS paths A and B. Check the preset’s physical routing before use.
+- **DSP gain.** The editor shows the total of the recognized gain sections separately for each channel. **Adjust gain** opens an existing gain section or lets you add one to an empty section. The amplifier’s analog input PAD is on the rear panel. [KA10 manual, p. 9](https://public-files.k-array.com/downloads/user_guides/ka/KA10_manual_eng_revB.pdf#page=9)
 
-## Channels, filters and gain
+### Filter types
 
-- The table lists **nine recognized sections per channel**, including empty slots. Drag the divider to resize it or click **Expand table** to give it all the available space. In **Both channels** view, select a row or graph point to choose a channel. **Edit both channels** applies the same filter to the matching section number on each channel.
-- **Add filter** uses an empty section. Double-click an empty area of the graph to add a parametric filter. Click **×** at the end of a filter row to clear its section. **Undo** and **Redo** cover changes to the file, including filter removal and channel copies.
-- **Copy channel** copies the nine recognized sections and their gain settings in the selected direction. Other EQS words are preserved. Channel 1 and Channel 2 refer to EQS paths A and B in the editor. Verify the physical routing for the preset and wiring in use.
-- Filter types include parametric, high-pass, low-pass, low shelf, high shelf and notch. Crossover presets include 12 dB/oct Butterworth and Bessel and 24 dB/oct Linkwitz-Riley. Linkwitz-Riley uses two cascaded Butterworth sections. [Biquad formulas](https://www.w3.org/TR/audio-eq-cookbook/) · [Linkwitz active filters](https://www.linkwitzlab.com/filters.htm)
-- **Tilt EQ** uses two opposing shelves. **Baxandall-style tone** uses separately adjustable shelves to approximate that tone curve. Each uses two sections, which remain individually editable.
-- **DSP gain** reports the sum of the recognized dedicated gain sections on each channel. A dash indicates that no dedicated gain section was found. **Adjust gain** opens an existing gain section or offers an empty one. The analog input PAD remains on the rear panel. [KA10 manual, p. 9](https://device.report/m/8329bcc2b8be9365296e83770151fe9c42699262d66b8a2ea5236ce0d8d59ba9.pdf#page=9)
-- **Save as…** writes a new EQS file. The thin reference curves show the last saved response while you edit.
+| Type | Settings and behavior |
+| --- | --- |
+| Parametric bell | Center frequency, gain and bandwidth or Q. |
+| Low shelf and high shelf | Boost or cut one end of the spectrum. Adjust frequency and gain. |
+| High-pass and low-pass | Set the cutoff frequency and width. The crossover shortcuts offer 12 dB/oct Butterworth, 12 dB/oct Bessel and 24 dB/oct Linkwitz-Riley. The Linkwitz-Riley option uses two cascaded sections. |
+| Notch | Set the center frequency and width of a narrow cut. |
+| Tilt EQ | Set a pivot frequency and treble gain. The editor uses two opposing shelves. |
+| Baxandall-style tone | Set separate bass and treble frequencies and gains. The editor uses two independently editable shelves. |
+| Gain | Adjust the level in dB using a dedicated DSP section. |
 
-## Live status and hardware limits
+[Biquad formulas](https://www.w3.org/TR/audio-eq-cookbook/) · [Linkwitz active filters](https://www.linkwitzlab.com/filters.htm)
 
-The graph calculates the recognized EQS response at 48 kHz and updates as you edit locally. **Monitor status** reads the amplifier status and active slot about every two seconds.
+## Hardware limits
 
-DSP coefficient readback and continuous DSP updates during playback remain unverified on KA10 firmware 2.6.0. Changes are sent as a preset. Other models and firmware revisions use read-only mode when their replies are compatible.
+The graph calculates the local EQS response at 48 kHz as you edit. DSP coefficient readback and continuous updates during playback remain unverified on KA10 firmware 2.6.0. **Write** sends a preset in a separate operation. An `MXV` response enables read-only operation, with editing and file saving available locally.
 
-The original KA10 manual lists a clip limiter and a sustained-signal limiter. The EQS fields for threshold, attack and release are unidentified on this firmware. A compressor, delay, Mid/Side and linear-phase EQ also remain unverified. K-Manager documents mute support. Its RS-485 command still needs validation in this app. [KA10 manual, pp. 13 and 15](https://device.report/m/8329bcc2b8be9365296e83770151fe9c42699262d66b8a2ea5236ce0d8d59ba9.pdf#page=15)
+The KA10 manual describes clip and sustained-signal limiters. Editing limiter threshold, attack or release through EQS remains unverified, as do compressor, delay, Mid/Side, linear-phase EQ and remote mute on this hardware. [KA10 manual, pp. 13 and 15](https://public-files.k-array.com/downloads/user_guides/ka/KA10_manual_eng_revB.pdf#page=15)
+
+Product imagery and branding are credited to K-array. [KA10 product page](https://www.k-array.com/en/product/ka10)
 
 ## Tests
 
