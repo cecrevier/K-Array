@@ -1,6 +1,10 @@
 # KA-DSP Manager
 
-KA-DSP Manager is an EQS preset editor and RS-485 utility for legacy K-array amplifiers. Read/write support was verified on the KA10 identified as `EKA10`, running firmware 2.6.0 in DSP mode 0. This is an independent utility for K-array hardware. The product mark and wordmark come from K-array. [K-array product page](https://www.k-array.com/en/product/ka10)
+**KA-DSP Manager is an unofficial, independent utility for legacy K-array equipment.** It is designed to edit EQS presets over USB–RS-485 for original KA-series amplifiers and first-generation powered KMT systems. The project was started for older units that K-Framework 3 cannot manage and whose original K-Manager or eDSP tools are missing from K-array’s current downloads. [K-array software downloads](https://www.k-array.com/en/software)
+
+**Compatibility.** KA10 firmware 2.6.0 has been tested. Read/write is enabled when the amplifier identifies as `EKA10` or `KA10` in DSP mode 0. Units returning `MXV` support bank and status reads. Other KA models and first-generation KMT units still need hardware verification model by model.
+
+The product mark and wordmark come from K-array. [K-array KA10 product page](https://www.k-array.com/en/product/ka10)
 
 ![KA-DSP Manager showing both channels and the EQ filter table](docs/ka-dsp-manager.jpg)
 
