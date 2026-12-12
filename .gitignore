@@ -7,6 +7,6 @@ build/
 dist/
 *.spec
 *.[Ee][Qq][Ss]
-!/presets/KA10/**/*.[Ee][Qq][Ss]
+!/presets/**/*.[Ee][Qq][Ss]
 *.[Ww][Aa][Vv]
 KA10-ID*-inventaire.txt

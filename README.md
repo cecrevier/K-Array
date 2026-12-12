@@ -6,7 +6,7 @@
 
 ![KA-DSP Manager showing both channels and the EQ filter table](docs/ka-dsp-manager.jpg)
 
-[Downloads](#downloads) · [KA10 wiring](#wire-the-ka10-over-rs-485) · [Features](#features) · [Preset library](presets/KA10/) · [Hardware limits](#hardware-limits)
+[Downloads](#downloads) · [Preset catalog](#preset-catalog) · [KA10 wiring](#wire-the-ka10-over-rs-485) · [Features](#features) · [Hardware limits](#hardware-limits)
 
 ## Downloads
 
@@ -17,6 +17,97 @@
 | Windows with Python, including Windows on ARM | Source package and `Launch-KA-DSP-Manager.cmd` |
 
 The application binaries are unsigned. The source package requires Python 3.9 or later and Tk 8.6 or later. [GitHub Releases](https://github.com/cecrevier/K-Array/releases) · [Python downloads](https://www.python.org/downloads/)
+
+## Preset catalog
+
+Browse **160 factory EQS files** from the archived K-array preset collection and **six custom KU210 4 Ω variants**. Open a file and use **Download raw file** on GitHub to save the EQS. Match the amplifier model and preset revision before writing to hardware.
+
+| KA10 setup | EQS files |
+| --- | --- |
+| KU210 at 4 Ω, bench presets | [Initial bench preset](presets/KA10/KU210/KU210-4ohm-KA10-ESSAI-BANC.EQS) · [+2 dB](presets/KA10/KU210/KU210-4ohm-KA10-plus2dB.EQS) · [+6 dB](presets/KA10/KU210/KU210-4ohm-KA10-plus6dB-ESSAI-BANC.EQS) · [+9 dB](presets/KA10/KU210/KU210-4ohm-KA10-plus9dB-ESSAI-BANC.EQS) · [+10 dB](presets/KA10/KU210/KU210-4ohm-KA10-plus10dB-ESSAI-BANC.EQS) · [+12 dB](presets/KA10/KU210/KU210-4ohm-KA10-plus12dB-ESSAI-BANC.EQS) |
+| KK102, factory rev PD | [pdKK102.eqs](presets/KA10/Constructeur-revPD/pdKK102.eqs) |
+| KL18, factory rev PB | [pbKL18.EQS](presets/KA10/Constructeur-revPB/pbKL18.EQS) |
+
+The KU210 gain labels identify bench versions. Output power and limiter thresholds require a separate measurement.
+
+<details>
+<summary>Original KA10 inventory · 16 slots</summary>
+
+Factory file matches use the names and configurations in the original inventory. Exact matches with the DSP coefficients stored in the amplifier remain unverified.
+
+| Inventory slot | Name read from the amplifier | KA10 manufacturer preset |
+| --- | --- | --- |
+| 01 | KZ | [pdKZ10.eqs](presets/KA10/Constructeur-revPD/pdKZ10.eqs) |
+| 02 | KZ+KU | [pdKZ+KU.eqs](presets/KA10/Constructeur-revPD/pdKZ+KU.eqs) |
+| 03 | KV | [pdKV.eqs](presets/KA10/Constructeur-revPD/pdKV.eqs) |
+| 04 | KV+KU | [pdKV+KU.eqs](presets/KA10/Constructeur-revPD/pdKV+KU.eqs) |
+| 05 | KT20 | [pdKT.EQS](presets/KA10/Constructeur-revPD/pdKT.EQS) |
+| 06 | KT22 | [pdKT22.EQS](presets/KA10/Constructeur-revPD/pdKT22.EQS) |
+| 07 | KT+KS | [pdKT+KS.EQS](presets/KA10/Constructeur-revPD/pdKT+KS.EQS) |
+| 08 | KT+KU | [pdKT+KU.eqs](presets/KA10/Constructeur-revPD/pdKT+KU.eqs) |
+| 09 | KT2+KU | [pdKT2+KU.eqs](presets/KA10/Constructeur-revPD/pdKT2+KU.eqs) |
+| 10 | KU36 | [pdKU36.eqs](presets/KA10/Constructeur-revPD/pdKU36.eqs) |
+| 11 | KK52 | [pdKK52.eqs](presets/KA10/Constructeur-revPD/pdKK52.eqs) |
+| 12 | KK102 | [pdKK102.eqs](presets/KA10/Constructeur-revPD/pdKK102.eqs) |
+| 13 | KMT18P | No standalone KMT18P file for the KA10 was found. The vendor archive lists KP52 for this slot and includes [rdKMT18P.eqs for the KA40 rev RD](presets/KA40/Constructeur-revRD/rdKMT18P.eqs). |
+| 14 | K52+KU | [pdK52KU.eqs](presets/KA10/Constructeur-revPD/pdK52KU.eqs) |
+| 15 | K52+KS | [pdK52KKS.eqs](presets/KA10/Constructeur-revPD/pdK52KKS.eqs) |
+| 16 | K52+M2 | [pdK52M12.eqs](presets/KA10/Constructeur-revPD/pdK52M12.eqs) |
+
+[Original inventory and source notes](presets/KA10/)
+
+</details>
+
+<details>
+<summary>KA10 · 54 factory files</summary>
+
+**Rev PB · 28 files**
+
+[pbK5+KS.EQS](presets/KA10/Constructeur-revPB/pbK5%2BKS.EQS) · [pbK5_K2.eqs](presets/KA10/Constructeur-revPB/pbK5_K2.eqs) · [pbK5solo.EQS](presets/KA10/Constructeur-revPB/pbK5solo.EQS) · [pbKK100.eqs](presets/KA10/Constructeur-revPB/pbKK100.eqs) · [pbKK200.EQS](presets/KA10/Constructeur-revPB/pbKK200.EQS) · [pbKK50.EQS](presets/KA10/Constructeur-revPB/pbKK50.EQS) · [pbKKS50.EQS](presets/KA10/Constructeur-revPB/pbKKS50.EQS) · [pbKKSz.eqs](presets/KA10/Constructeur-revPB/pbKKSz.eqs) · [pbKL18.EQS](presets/KA10/Constructeur-revPB/pbKL18.EQS) · [pbKM81F.EQS](presets/KA10/Constructeur-revPB/pbKM81F.EQS) · [pbKM83F.EQS](presets/KA10/Constructeur-revPB/pbKM83F.EQS) · [pbKT+KS.EQS](presets/KA10/Constructeur-revPB/pbKT%2BKS.EQS) · [pbKT+KU.eqs](presets/KA10/Constructeur-revPB/pbKT%2BKU.eqs) · [pbKT.EQS](presets/KA10/Constructeur-revPB/pbKT.EQS) · [pbKT2+KS.eqs](presets/KA10/Constructeur-revPB/pbKT2%2BKS.eqs) · [pbKT22.EQS](presets/KA10/Constructeur-revPB/pbKT22.EQS) · [pbKT32.EQS](presets/KA10/Constructeur-revPB/pbKT32.EQS) · [pbKTsolo.eqs](presets/KA10/Constructeur-revPB/pbKTsolo.eqs) · [pbKU36.eqs](presets/KA10/Constructeur-revPB/pbKU36.eqs) · [pbKU36_2.eqs](presets/KA10/Constructeur-revPB/pbKU36_2.eqs) · [pbKV+KS.eqs](presets/KA10/Constructeur-revPB/pbKV%2BKS.eqs) · [pbKV.eqs](presets/KA10/Constructeur-revPB/pbKV.eqs) · [pbKV2.eqs](presets/KA10/Constructeur-revPB/pbKV2.eqs) · [pbKVso12.eqs](presets/KA10/Constructeur-revPB/pbKVso12.eqs) · [pbKVsolo.EQS](presets/KA10/Constructeur-revPB/pbKVsolo.EQS) · [pbKZ+KS.eqs](presets/KA10/Constructeur-revPB/pbKZ%2BKS.eqs) · [pbKZ10.eqs](presets/KA10/Constructeur-revPB/pbKZ10.eqs) · [pbL12+K5.eqs](presets/KA10/Constructeur-revPB/pbL12%2BK5.eqs)
+
+**Rev PD · 21 files**
+
+[pdK12M12.eqs](presets/KA10/Constructeur-revPD/pdK12M12.eqs) · [pdK22M18.eqs](presets/KA10/Constructeur-revPD/pdK22M18.eqs) · [pdK5+KU.eqs](presets/KA10/Constructeur-revPD/pdK5%2BKU.eqs) · [pdK52KKS.eqs](presets/KA10/Constructeur-revPD/pdK52KKS.eqs) · [pdK52KU.eqs](presets/KA10/Constructeur-revPD/pdK52KU.eqs) · [pdK52M12.eqs](presets/KA10/Constructeur-revPD/pdK52M12.eqs) · [pdKK102.eqs](presets/KA10/Constructeur-revPD/pdKK102.eqs) · [pdKK2mt.eqs](presets/KA10/Constructeur-revPD/pdKK2mt.eqs) · [pdKK52.eqs](presets/KA10/Constructeur-revPD/pdKK52.eqs) · [pdKP52.eqs](presets/KA10/Constructeur-revPD/pdKP52.eqs) · [pdKT+KS.EQS](presets/KA10/Constructeur-revPD/pdKT%2BKS.EQS) · [pdKT+KU.eqs](presets/KA10/Constructeur-revPD/pdKT%2BKU.eqs) · [pdKT.EQS](presets/KA10/Constructeur-revPD/pdKT.EQS) · [pdKT2+KU.eqs](presets/KA10/Constructeur-revPD/pdKT2%2BKU.eqs) · [pdKT22.EQS](presets/KA10/Constructeur-revPD/pdKT22.EQS) · [pdKU36.eqs](presets/KA10/Constructeur-revPD/pdKU36.eqs) · [pdKV+KU.eqs](presets/KA10/Constructeur-revPD/pdKV%2BKU.eqs) · [pdKV.eqs](presets/KA10/Constructeur-revPD/pdKV.eqs) · [pdKZ+KU.eqs](presets/KA10/Constructeur-revPD/pdKZ%2BKU.eqs) · [pdKZ10.eqs](presets/KA10/Constructeur-revPD/pdKZ10.eqs) · [pdP52M12.eqs](presets/KA10/Constructeur-revPD/pdP52M12.eqs)
+
+**Release E · 5 files**
+
+[peKANf_rev01.eqs](presets/KA10/Constructeur-releaseE/peKANf_rev01.eqs) · [peKANhp_rev05.eqs](presets/KA10/Constructeur-releaseE/peKANhp_rev05.eqs) · [peKRM33.eqs](presets/KA10/Constructeur-releaseE/peKRM33.eqs) · [peKRM33B.eqs](presets/KA10/Constructeur-releaseE/peKRM33B.eqs) · [peM12+33.eqs](presets/KA10/Constructeur-releaseE/peM12%2B33.eqs)
+
+</details>
+
+<details>
+<summary>KA10-10 · 62 factory files</summary>
+
+**Rev OC · 43 files**
+
+[K1+KL18/ocK1+L8+3.eqs](presets/KA10-10/Constructeur-revOC/K1%2BKL18/ocK1%2BL8%2B3.eqs) · [K1+KL18/ocK1+L8-1.eqs](presets/KA10-10/Constructeur-revOC/K1%2BKL18/ocK1%2BL8-1.eqs) · [K1+KL18/ocK1+L8-10.eqs](presets/KA10-10/Constructeur-revOC/K1%2BKL18/ocK1%2BL8-10.eqs) · [K1+KL18/ocK1+L8-11.eqs](presets/KA10-10/Constructeur-revOC/K1%2BKL18/ocK1%2BL8-11.eqs) · [K1+KL18/ocK1+L8-12.eqs](presets/KA10-10/Constructeur-revOC/K1%2BKL18/ocK1%2BL8-12.eqs) · [K1+KL18/ocK1+L8-13.eqs](presets/KA10-10/Constructeur-revOC/K1%2BKL18/ocK1%2BL8-13.eqs) · [K1+KL18/ocK1+L8-14.eqs](presets/KA10-10/Constructeur-revOC/K1%2BKL18/ocK1%2BL8-14.eqs) · [K1+KL18/ocK1+L8-15.eqs](presets/KA10-10/Constructeur-revOC/K1%2BKL18/ocK1%2BL8-15.eqs) · [K1+KL18/ocK1+L8-2.eqs](presets/KA10-10/Constructeur-revOC/K1%2BKL18/ocK1%2BL8-2.eqs) · [K1+KL18/ocK1+L8-3.eqs](presets/KA10-10/Constructeur-revOC/K1%2BKL18/ocK1%2BL8-3.eqs) · [K1+KL18/ocK1+L8-4.eqs](presets/KA10-10/Constructeur-revOC/K1%2BKL18/ocK1%2BL8-4.eqs) · [K1+KL18/ocK1+L8-5.eqs](presets/KA10-10/Constructeur-revOC/K1%2BKL18/ocK1%2BL8-5.eqs) · [K1+KL18/ocK1+L8-6.eqs](presets/KA10-10/Constructeur-revOC/K1%2BKL18/ocK1%2BL8-6.eqs) · [K1+KL18/ocK1+L8-7.eqs](presets/KA10-10/Constructeur-revOC/K1%2BKL18/ocK1%2BL8-7.eqs) · [K1+KL18/ocK1+L8-8.eqs](presets/KA10-10/Constructeur-revOC/K1%2BKL18/ocK1%2BL8-8.eqs) · [K1+KL18/ocK1+L8-9.eqs](presets/KA10-10/Constructeur-revOC/K1%2BKL18/ocK1%2BL8-9.eqs) · [K1+KL18/ocK1+L8.eqs](presets/KA10-10/Constructeur-revOC/K1%2BKL18/ocK1%2BL8.eqs) · [ocFLAT.eqs](presets/KA10-10/Constructeur-revOC/ocFLAT.eqs) · [ocK1+KS.eqs](presets/KA10-10/Constructeur-revOC/ocK1%2BKS.eqs) · [ocK1+L2.eqs](presets/KA10-10/Constructeur-revOC/ocK1%2BL2.eqs) · [ocK1+L8.eqs](presets/KA10-10/Constructeur-revOC/ocK1%2BL8.eqs) · [ocK2+K5.eqs](presets/KA10-10/Constructeur-revOC/ocK2%2BK5.eqs) · [ocK2+L2.eqs](presets/KA10-10/Constructeur-revOC/ocK2%2BL2.eqs) · [ocK2+L8.eqs](presets/KA10-10/Constructeur-revOC/ocK2%2BL8.eqs) · [ocK5+KS.eqs](presets/KA10-10/Constructeur-revOC/ocK5%2BKS.eqs) · [ocK5+L2.eqs](presets/KA10-10/Constructeur-revOC/ocK5%2BL2.eqs) · [ocK5solo.eqs](presets/KA10-10/Constructeur-revOC/ocK5solo.eqs) · [ocKK100.eqs](presets/KA10-10/Constructeur-revOC/ocKK100.eqs) · [ocKK200.eqs](presets/KA10-10/Constructeur-revOC/ocKK200.eqs) · [ocKK50_4.eqs](presets/KA10-10/Constructeur-revOC/ocKK50_4.eqs) · [ocKKS50.eqs](presets/KA10-10/Constructeur-revOC/ocKKS50.eqs) · [ocKN10S2.eqs](presets/KA10-10/Constructeur-revOC/ocKN10S2.eqs) · [ocKT+KS.eqs](presets/KA10-10/Constructeur-revOC/ocKT%2BKS.eqs) · [ocKT+KU.eqs](presets/KA10-10/Constructeur-revOC/ocKT%2BKU.eqs) · [ocKT+L2.eqs](presets/KA10-10/Constructeur-revOC/ocKT%2BL2.eqs) · [ocKT2+KU.eqs](presets/KA10-10/Constructeur-revOC/ocKT2%2BKU.eqs) · [ocKTsolo.eqs](presets/KA10-10/Constructeur-revOC/ocKTsolo.eqs) · [ocKV+KS.eqs](presets/KA10-10/Constructeur-revOC/ocKV%2BKS.eqs) · [ocKV+KU.eqs](presets/KA10-10/Constructeur-revOC/ocKV%2BKU.eqs) · [ocKV+L2.eqs](presets/KA10-10/Constructeur-revOC/ocKV%2BL2.eqs) · [ocKVsolo.eqs](presets/KA10-10/Constructeur-revOC/ocKVsolo.eqs) · [ocKZ+KS.eqs](presets/KA10-10/Constructeur-revOC/ocKZ%2BKS.eqs) · [ocKZ+KU.eqs](presets/KA10-10/Constructeur-revOC/ocKZ%2BKU.eqs)
+
+**Rev OD · 18 files**
+
+[odK12M12.eqs](presets/KA10-10/Constructeur-revOD/odK12M12.eqs) · [odK12M18.eqs](presets/KA10-10/Constructeur-revOD/odK12M18.eqs) · [odK22M18.eqs](presets/KA10-10/Constructeur-revOD/odK22M18.eqs) · [odK5+KU.eqs](presets/KA10-10/Constructeur-revOD/odK5%2BKU.eqs) · [odK52KSS.eqs](presets/KA10-10/Constructeur-revOD/odK52KSS.eqs) · [odK52KU.eqs](presets/KA10-10/Constructeur-revOD/odK52KU.eqs) · [odK52M12.eqs](presets/KA10-10/Constructeur-revOD/odK52M12.eqs) · [odKT+KS.eqs](presets/KA10-10/Constructeur-revOD/odKT%2BKS.eqs) · [odKT+KU.eqs](presets/KA10-10/Constructeur-revOD/odKT%2BKU.eqs) · [odKT2+KU.eqs](presets/KA10-10/Constructeur-revOD/odKT2%2BKU.eqs) · [odKU36.eqs](presets/KA10-10/Constructeur-revOD/odKU36.eqs) · [odKV+KS.eqs](presets/KA10-10/Constructeur-revOD/odKV%2BKS.eqs) · [odKV+KU.eqs](presets/KA10-10/Constructeur-revOD/odKV%2BKU.eqs) · [odKV+M2.eqs](presets/KA10-10/Constructeur-revOD/odKV%2BM2.eqs) · [odKZ+KS.eqs](presets/KA10-10/Constructeur-revOD/odKZ%2BKS.eqs) · [odKZ+KU.eqs](presets/KA10-10/Constructeur-revOD/odKZ%2BKU.eqs) · [odP52M12.eqs](presets/KA10-10/Constructeur-revOD/odP52M12.eqs) · [oeM12+33.eqs](presets/KA10-10/Constructeur-revOD/oeM12%2B33.eqs)
+
+**Release E · 1 files**
+
+[oeM12+33.eqs](presets/KA10-10/Constructeur-releaseE/oeM12%2B33.eqs)
+
+</details>
+
+<details>
+<summary>KA40 · 44 factory files</summary>
+
+**Rev RB · 26 files**
+
+[rbFLAT+3.eqs](presets/KA40/Constructeur-revRB/rbFLAT%2B3.eqs) · [rbFLAT+5.eqs](presets/KA40/Constructeur-revRB/rbFLAT%2B5.eqs) · [rbFLAT.EQS](presets/KA40/Constructeur-revRB/rbFLAT.EQS) · [rbKK100.eqs](presets/KA40/Constructeur-revRB/rbKK100.eqs) · [rbKK200.EQS](presets/KA40/Constructeur-revRB/rbKK200.EQS) · [rbKK50.EQS](presets/KA40/Constructeur-revRB/rbKK50.EQS) · [rbKKS50.EQS](presets/KA40/Constructeur-revRB/rbKKS50.EQS) · [rbKL12.eqs](presets/KA40/Constructeur-revRB/rbKL12.eqs) · [rbKL18.EQS](presets/KA40/Constructeur-revRB/rbKL18.EQS) · [rbKL181d.eqs](presets/KA40/Constructeur-revRB/rbKL181d.eqs) · [rbKL182d.eqs](presets/KA40/Constructeur-revRB/rbKL182d.eqs) · [rbKL183d.eqs](presets/KA40/Constructeur-revRB/rbKL183d.eqs) · [rbKM81F.EQS](presets/KA40/Constructeur-revRB/rbKM81F.EQS) · [rbKM83F.EQS](presets/KA40/Constructeur-revRB/rbKM83F.EQS) · [rbKR200.eqs](presets/KA40/Constructeur-revRB/rbKR200.eqs) · [rbKS+KV.EQS](presets/KA40/Constructeur-revRB/rbKS%2BKV.EQS) · [rbKV.eqs](presets/KA40/Constructeur-revRB/rbKV.eqs) · [rbL12+K1.eqs](presets/KA40/Constructeur-revRB/rbL12%2BK1.eqs) · [rbL12+K2.eqs](presets/KA40/Constructeur-revRB/rbL12%2BK2.eqs) · [rbL18+K2.eqs](presets/KA40/Constructeur-revRB/rbL18%2BK2.eqs) · [rbMH150.EQS](presets/KA40/Constructeur-revRB/rbMH150.EQS) · [rbS+MH.eqs](presets/KA40/Constructeur-revRB/rbS%2BMH.eqs) · [rbS50+K2.eqs](presets/KA40/Constructeur-revRB/rbS50%2BK2.eqs) · [rbSUB150.EQS](presets/KA40/Constructeur-revRB/rbSUB150.EQS) · [rbSUB80.EQS](presets/KA40/Constructeur-revRB/rbSUB80.EQS) · [rcKR400.eqs](presets/KA40/Constructeur-revRB/rcKR400.eqs)
+
+**Rev RD · 16 files**
+
+[rdK12M12.eqs](presets/KA40/Constructeur-revRD/rdK12M12.eqs) · [rdK22M18.eqs](presets/KA40/Constructeur-revRD/rdK22M18.eqs) · [rdK22M21.eqs](presets/KA40/Constructeur-revRD/rdK22M21.eqs) · [rdK52M12.eqs](presets/KA40/Constructeur-revRD/rdK52M12.eqs) · [rdKK102.eqs](presets/KA40/Constructeur-revRD/rdKK102.eqs) · [rdKK2mt.eqs](presets/KA40/Constructeur-revRD/rdKK2mt.eqs) · [rdKK52.eqs](presets/KA40/Constructeur-revRD/rdKK52.eqs) · [rdKMT12P.eqs](presets/KA40/Constructeur-revRD/rdKMT12P.eqs) · [rdKMT18P.eqs](presets/KA40/Constructeur-revRD/rdKMT18P.eqs) · [rdKMT21P.eqs](presets/KA40/Constructeur-revRD/rdKMT21P.eqs) · [rdKP102.eqs](presets/KA40/Constructeur-revRD/rdKP102.eqs) · [rdKP2mt.eqs](presets/KA40/Constructeur-revRD/rdKP2mt.eqs) · [rdKP52.eqs](presets/KA40/Constructeur-revRD/rdKP52.eqs) · [rdKV.eqs](presets/KA40/Constructeur-revRD/rdKV.eqs) · [rdP22M18.eqs](presets/KA40/Constructeur-revRD/rdP22M18.eqs) · [rdP22M21.eqs](presets/KA40/Constructeur-revRD/rdP22M21.eqs)
+
+**Release E · 2 files**
+
+[reKANf_rev01.eqs](presets/KA40/Constructeur-releaseE/reKANf_rev01.eqs) · [reKANhp_rev01.eqs](presets/KA40/Constructeur-releaseE/reKANhp_rev01.eqs)
+
+</details>
 
 ## Wire the KA10 over RS-485
 

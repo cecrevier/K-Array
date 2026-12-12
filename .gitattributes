@@ -1,1 +1,1 @@
-/presets/KA10/**/*.[Ee][Qq][Ss] -text whitespace=-blank-at-eol,cr-at-eol
+/presets/**/*.[Ee][Qq][Ss] -text whitespace=-blank-at-eol,cr-at-eol
