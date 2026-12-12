@@ -8,7 +8,7 @@ import tkinter as tk
 from tkinter import messagebox, simpledialog, ttk
 
 from ka_studio.eqs import (
-    Filter, Preset, PATHS, KINDS, FREQUENCY_KINDS, GAIN_KINDS, WIDTH_KINDS,
+    Filter, Preset, KINDS, FREQUENCY_KINDS, GAIN_KINDS, WIDTH_KINDS,
     PEAK, HIGH_PASS, LOW_PASS, LOW_SHELF, HIGH_SHELF, NOTCH, GAIN, NEUTRAL,
     BUTTERWORTH, BESSEL, LINKWITZ_RILEY, bandwidth_for_q, crossover,
     identify_filter, q_for_bandwidth, SAMPLE_RATE,
@@ -20,9 +20,10 @@ MIN_HZ, MAX_HZ = 20, 20_000
 MIN_DB, MAX_DB = -48, 18
 FREQUENCIES = [MIN_HZ * 1000 ** (step / 299) for step in range(300)]
 UNRECOGNIZED = "Original filter"
-CHANNELS = ("Channel 1", "Channel 2")
-VIEW_MODES = (*CHANNELS, "Both channels")
-CHANNEL_COLORS = (ACCENT, "#ffc482")
+CHANNELS = ("Channel 1", "Channel 2", "Channel 3", "Channel 4")
+PAIR_VIEWS = ("Channels 1 & 2", "Channels 3 & 4")
+CHANNEL_COLORS = (ACCENT, "#ffc482", "#c5a5fa", "#83b8ff")
+REFERENCE_COLORS = ("#659595", "#a18b75", "#8d7ca8", "#6384a5")
 TABLE_COLUMNS = ("channel", "band", "kind", "frequency", "gain", "octaves", "q", "remove")
 REMOVE_COLUMN = f"#{len(TABLE_COLUMNS)}"
 DEFAULT_HZ = {HIGH_PASS: 40., LOW_PASS: 5000., LOW_SHELF: 100., HIGH_SHELF: 6000.}
@@ -146,11 +147,11 @@ class Equalizer(ttk.Frame):
         self.inline_cell = None
         self.modal_open = False
         self.chart_visible = True
-        self.view = tk.StringVar(value=VIEW_MODES[2])
+        self.view = tk.StringVar(value="Both channels")
         self.both = tk.BooleanVar()
         self.info = tk.StringVar()
         self.target_label = tk.StringVar()
-        self.levels = [tk.StringVar(), tk.StringVar()]
+        self.levels = [tk.StringVar() for _ in CHANNELS]
         self._layout()
         self._controls()
         self._set_message()
@@ -158,7 +159,13 @@ class Equalizer(ttk.Frame):
     @property
     def visible_paths(self) -> tuple[int, ...]:
         choice = self.view.get()
-        return (0, 1) if choice == VIEW_MODES[2] else (CHANNELS.index(choice),)
+        count = len(self.preset.paths) if self.preset else 2
+        if choice in CHANNELS[:count]:
+            return (CHANNELS.index(choice),)
+        if count == 4 and choice in PAIR_VIEWS:
+            first = PAIR_VIEWS.index(choice) * 2
+            return first, first + 1
+        return tuple(range(count))
 
     @property
     def dirty(self) -> bool:
@@ -172,15 +179,14 @@ class Equalizer(ttk.Frame):
         self.columnconfigure(0, weight=1)
         toolbar = ttk.Frame(self, style="Panel.TFrame")
         toolbar.grid(row=0, column=0, sticky="ew", pady=(0, 8))
-        self.view_box = ttk.Combobox(toolbar, textvariable=self.view, values=VIEW_MODES,
+        self.view_box = ttk.Combobox(toolbar, textvariable=self.view, values=(*CHANNELS[:2], "Both channels"),
                                      state="readonly", width=13)
         self.view_box.pack(side="left", padx=(0, 7))
         self.view_box.bind("<<ComboboxSelected>>", self._view_changed)
         self.copy_menu = ttk.Menubutton(toolbar, text="Copy channel")
-        copy_actions = tk.Menu(self.copy_menu, tearoff=False)
-        copy_actions.add_command(label="Channel 1 to Channel 2", command=lambda: self._copy(0, 1))
-        copy_actions.add_command(label="Channel 2 to Channel 1", command=lambda: self._copy(1, 0))
-        self.copy_menu.configure(menu=copy_actions)
+        self.copy_actions = tk.Menu(self.copy_menu, tearoff=False)
+        self.copy_menu.configure(menu=self.copy_actions)
+        self._configure_copy_menu(independent=False)
         self.copy_menu.pack(side="left", padx=(0, 7))
         self.redo_button = ttk.Button(toolbar, text="Redo", command=self._redo)
         self.redo_button.pack(side="right")
@@ -189,12 +195,18 @@ class Equalizer(ttk.Frame):
 
         levels = ttk.Frame(self, style="Panel.TFrame")
         levels.grid(row=1, column=0, sticky="ew", pady=(3, 1))
+        levels.columnconfigure(4, weight=1)
+        self.level_labels = []
         for path, label in enumerate(self.levels):
-            ttk.Label(levels, textvariable=label, foreground=CHANNEL_COLORS[path],
-                      style="Panel.TLabel").pack(side="left", padx=(0, 15))
+            widget = ttk.Label(levels, textvariable=label, foreground=CHANNEL_COLORS[path],
+                               style="Panel.TLabel")
+            widget.grid(row=0, column=path, sticky="w", padx=(0, 15))
+            self.level_labels.append(widget)
+        self.level_labels[2].grid_remove()
+        self.level_labels[3].grid_remove()
         self.link_box = ttk.Checkbutton(levels, text="Edit both channels",
                                         variable=self.both, command=self._controls)
-        self.link_box.pack(side="right")
+        self.link_box.grid(row=0, column=4, sticky="e")
 
         chart_and_table = ttk.Panedwindow(self, orient="vertical")
         self.split = chart_and_table
@@ -287,7 +299,45 @@ class Equalizer(ttk.Frame):
         self.redo_stack.clear()
         self.drag = None
         self.selected = 0
+        outputs = len(preset.paths) if preset else 2
+        current_outputs = len(self.preset.paths) if self.preset else 2
+        independent = bool(preset and preset.is_project)
+        if (outputs, independent) != (current_outputs, bool(self.preset and self.preset.is_project)):
+            four_outputs = outputs == 4
+            overview = "All channels" if four_outputs else "Both channels"
+            modes = (*CHANNELS, *PAIR_VIEWS, overview) if four_outputs else (*CHANNELS[:2], overview)
+            self.view_box.configure(values=modes)
+            self.view.set(overview)
+            self.path = 0
+            self.both.set(False)
+            self.link_box.configure(text="Link selected pair" if four_outputs else "Edit both channels")
+            self._configure_copy_menu(independent)
+            if four_outputs:
+                self.level_labels[2].grid()
+            else:
+                self.level_labels[2].grid_remove()
+            if independent:
+                self.level_labels[3].grid()
+            else:
+                self.level_labels[3].grid_remove()
         self._restore(preset)
+
+    def _configure_copy_menu(self, independent: bool) -> None:
+        self.copy_actions.delete(0, "end")
+        for child in self.copy_actions.winfo_children():
+            child.destroy()
+        if not independent:
+            for source, target in ((0, 1), (1, 0)):
+                self.copy_actions.add_command(label=f"{CHANNELS[source]} to {CHANNELS[target]}",
+                                              command=lambda a=source, b=target: self._copy(a, b))
+            return
+        for source, channel in enumerate(CHANNELS):
+            targets = tk.Menu(self.copy_actions, tearoff=False)
+            self.copy_actions.add_cascade(label=f"From {channel}", menu=targets)
+            for target, name in enumerate(CHANNELS):
+                if source != target:
+                    targets.add_command(label=f"To {name}",
+                                        command=lambda a=source, b=target: self._copy(a, b))
 
     def mark_saved(self) -> None:
         self.reference = self.preset
@@ -305,8 +355,8 @@ class Equalizer(ttk.Frame):
 
     def _restore(self, preset: Preset | None) -> None:
         self.preset = preset
-        self.sections = ([[identify_filter(preset.section(offset)) for offset in path] for path in PATHS]
-                         if preset is not None else [[], []])
+        self.sections = ([[identify_filter(preset.section(offset)) for offset in path] for path in preset.paths]
+                         if preset is not None else [])
         self._refresh_rows()
         self._select(self.selected)
         self.on_change()
@@ -317,20 +367,29 @@ class Equalizer(ttk.Frame):
 
     def _controls(self) -> None:
         ready = bool(self.enabled and self.preset)
+        four_outputs = bool(self.preset and self.preset.four_outputs)
+        shared = bool(self.preset and self.preset.has_shared_outputs and self.path in (2, 3))
         for widget, active, mode in (
             (self.view_box, ready, "readonly"), (self.copy_menu, ready, "normal"),
             (self.add_menu, ready, "normal"), (self.gain_button, ready, "normal"),
-            (self.link_box, ready, "normal"), (self.undo_button, ready and self.undo_stack, "normal"),
+            (self.link_box, ready and not shared, "normal"),
+            (self.undo_button, ready and self.undo_stack, "normal"),
             (self.redo_button, ready and self.redo_stack, "normal"),
         ):
             widget.configure(state=mode if active else "disabled")
-        self.target_label.set(("Editing both channels" if self.both.get() else CHANNELS[self.path])
-                              if self.preset else "Preset filters")
+        target = "Channels 3 & 4 · Shared EQ" if shared else CHANNELS[self.path]
+        if self.both.get() and not shared:
+            target = f"Editing {PAIR_VIEWS[self.path // 2].lower()}" if four_outputs else "Editing both channels"
+        self.target_label.set(target if self.preset else "Preset filters")
         for path, label in enumerate(self.levels):
-            shapes = self.sections[path] if self.preset else ()
+            shapes = self.sections[path] if path < len(self.sections) else ()
             gains = [shape.gain for shape in shapes if shape and shape.kind == GAIN]
             gain = f"{sum(gains):+.2f} dB" if gains else "—"
-            label.set(f"{CHANNELS[path]} · DSP gain {gain}")
+            if self.preset and self.preset.is_project:
+                label.set(f"Ch {path + 1} · {gain}")
+            else:
+                channel = ("Ch 1", "Ch 2", "Ch 3/4", "Ch 4")[path] if four_outputs else CHANNELS[path]
+                label.set(f"{channel} · DSP gain {gain}")
 
     def _set_message(self, message: str = "") -> None:
         if not message:
@@ -359,10 +418,10 @@ class Equalizer(ttk.Frame):
         self.chart_visible = not self.chart_visible
 
     def _select(self, band: int, path: int | None = None) -> None:
-        self.selected = band
         if path is not None:
             self.path = path
-        iid = f"{self.path}-{band}"
+        self.selected = min(band, len(self.sections[self.path]) - 1) if self.preset else 0
+        iid = f"{self.path}-{self.selected}"
         if self.table.exists(iid):
             if self.table.selection() != (iid,):
                 self.table.selection_set(iid)
@@ -550,7 +609,7 @@ class Equalizer(ttk.Frame):
         self.redo_stack.clear()
 
     def _write(self, shape: Filter, record: bool = True, copy_existing: bool = False) -> None:
-        exact = self.preset.section(PATHS[self.path][self.selected]) if copy_existing else None
+        exact = self.preset.section(self.preset.paths[self.path][self.selected]) if copy_existing else None
         self._write_sections(((self.selected, shape),), record, exact)
 
     def _write_sections(self, updates: tuple[tuple[int, Filter], ...], record: bool = True,
@@ -561,7 +620,7 @@ class Equalizer(ttk.Frame):
             coefficients = shape.coefficients() if exact is None else exact
             updated = updated.edit(self.path, band, coefficients, self.both.get())
         self.preset = updated
-        for path in range(2) if self.both.get() else (self.path,):
+        for path in updated.edit_paths(self.path, self.both.get()):
             for band, shape in updates:
                 self.sections[path][band] = shape
         if record and before != self.preset:
@@ -584,8 +643,9 @@ class Equalizer(ttk.Frame):
             self._restore(self.redo_stack.pop())
 
     def _free_sections(self, cuts_first: bool = False) -> list[int]:
-        order = (7, 8, *range(7)) if cuts_first else range(len(PATHS[0]))
-        paths = range(2) if self.both.get() else (self.path,)
+        count = len(self.sections[self.path])
+        order = (count - 2, count - 1, *range(count - 2)) if cuts_first and count == 9 else range(count)
+        paths = self.preset.edit_paths(self.path, self.both.get())
         return [band for band in order if all(self.sections[path][band] == Filter(NEUTRAL) for path in paths)]
 
     def _add(self, kind: str, frequency=None, gain=None) -> None:
@@ -707,12 +767,16 @@ class Equalizer(ttk.Frame):
         graph.create_text(right, bottom + 24, text="Hz", fill=MUTED, anchor="e")
         if not self.preset:
             return
-        for path in self.visible_paths:
+        paths = self.visible_paths
+        if self.preset.has_shared_outputs and 2 in paths and 3 in paths:
+            hidden = 2 if self.path == 3 else 3
+            paths = tuple(path for path in paths if path != hidden)
+        for path in paths:
             if self.dirty and any(self.preset.section(offset) != self.reference.section(offset)
-                                  for offset in PATHS[path]):
-                self._draw_curve(path, self.reference, bounds, ("#659595", "#a18b75")[path], 1, (2, 4))
-        for path in self.visible_paths:
-            dash = (6, 5) if path == 1 and len(self.visible_paths) == 2 else ()
+                                  for offset in self.preset.paths[path]):
+                self._draw_curve(path, self.reference, bounds, REFERENCE_COLORS[path], 1, (2, 4))
+        for path in paths:
+            dash = (6, 5) if path == 1 and len(paths) > 1 else ()
             self._draw_curve(path, self.preset, bounds, CHANNEL_COLORS[path], 2, dash)
             for index, shape in enumerate(self.sections[path]):
                 if not shape or shape.kind == NEUTRAL:

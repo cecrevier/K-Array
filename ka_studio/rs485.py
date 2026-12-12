@@ -233,6 +233,10 @@ class Client:
 
     def upload(self, slot: int, preset: Preset, bank_before: tuple[str, ...],
                progress: Callable[[int], None], name: str = "") -> Device:
+        if preset.is_project:
+            raise CommunicationError("Export a stereo pair before uploading a four-channel project.")
+        if preset.four_outputs:
+            raise CommunicationError("KA10-10 presets can be saved locally. RS-485 upload is unverified for this model.")
         code = slot_code(slot)
         if name:
             validate_slot_name(name)

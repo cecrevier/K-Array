@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import cmath
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+import json
 import math
 from pathlib import Path
 import re
@@ -12,6 +13,14 @@ WORD_COUNT = 195
 SCALE = 1 << 20
 SAMPLE_RATE = 48_000
 PATHS = (tuple(range(0, 35, 5)) + (70, 75), tuple(range(35, 70, 5)) + (80, 85))
+# KA10-10: two stereo paths and a shared EQ for the summed output pair.
+SUMMED_PATH = (90, 95, 100, 105)
+FOUR_OUTPUT_PATHS = (*PATHS, SUMMED_PATH, SUMMED_PATH)
+INDEPENDENT_PATHS = (*PATHS, *(tuple(offset + WORD_COUNT for offset in path) for path in PATHS))
+PROJECT_SUFFIX = ".kadsp"
+PROJECT_FORMAT = "ka-dsp-four-channel-v1"
+PROJECT_LIMIT = 16_384
+KA10_10_FILENAME = re.compile(r"(?:ka10-10-.+|o[cde](?:flat|[kmp][\w+.-]+)[\w+.-]*)", re.IGNORECASE)
 PEAK = "Parametric"
 HIGH_PASS = "High-pass"
 LOW_PASS = "Low-pass"
@@ -29,6 +38,14 @@ BESSEL = "Bessel 12 dB/oct"
 LINKWITZ_RILEY = "Linkwitz-Riley 24 dB/oct"
 HEX_BYTE = re.compile(rb"[ 0-9A-Fa-f][0-9A-Fa-f]")
 Coefficients = tuple[float, float, float, float, float]
+
+
+def is_ka10_10_file(path: Path) -> bool:
+    # The EQS bytes do not encode the amplifier model.
+    if path.stem.casefold().startswith(("ch1-2-", "ch3-4-")):
+        return False
+    return ("ka10-10" in (folder.casefold() for folder in path.parts[:-1])
+            or KA10_10_FILENAME.fullmatch(path.stem) is not None)
 
 
 def signed(word: int) -> int:
@@ -204,13 +221,16 @@ def identify_filter(coefficients: Coefficients) -> Filter | None:
 @dataclass(frozen=True)
 class Preset:
     words: tuple[int, ...]
+    four_outputs: bool = False
 
     def __post_init__(self) -> None:
-        if len(self.words) != WORD_COUNT or any(not 0 <= w < (1 << 24) for w in self.words):
-            raise ValueError("This EQS format requires 195 24-bit words.")
+        if len(self.words) != WORD_COUNT and not (self.four_outputs and self.is_project):
+            raise ValueError("An EQS requires 195 words and a four-channel project requires two EQS files.")
+        if any(type(word) is not int or not 0 <= word < (1 << 24) for word in self.words):
+            raise ValueError("DSP words must be 24-bit integers.")
 
     @classmethod
-    def from_bytes(cls, content: bytes) -> Preset:
+    def from_bytes(cls, content: bytes, *, four_outputs: bool = False) -> Preset:
         if len(content) > 4096:
             raise ValueError("This file is too large for this EQS format.")
         rows = content.splitlines()
@@ -222,14 +242,73 @@ class Preset:
             if len(fields) != 3 or any(not HEX_BYTE.fullmatch(field) for field in fields):
                 raise ValueError(f"Invalid DSP word at line {index}.")
             words.append(int.from_bytes(bytes(int(field, 16) for field in fields), "big"))
-        return cls(tuple(words))
+        return cls(tuple(words), four_outputs=four_outputs)
 
     @classmethod
-    def load(cls, path: Path) -> Preset:
+    def load(cls, path: Path, *, four_outputs: bool | None = None) -> Preset:
+        if four_outputs is None:
+            four_outputs = is_ka10_10_file(path)
         with path.open("rb") as source:
-            return cls.from_bytes(source.read(4097))
+            return cls.from_bytes(source.read(4097), four_outputs=four_outputs)
+
+    @classmethod
+    def from_pair(cls, first: Preset, second: Preset) -> Preset:
+        if first.four_outputs or second.four_outputs:
+            raise ValueError("Select two two-channel EQS files for an independent four-channel project.")
+        return cls(first.words + second.words, four_outputs=True)
+
+    @classmethod
+    def load_project(cls, path: Path) -> Preset:
+        with path.open("rb") as source:
+            content = source.read(PROJECT_LIMIT + 1)
+        if len(content) > PROJECT_LIMIT:
+            raise ValueError("This file is too large for a four-channel project.")
+        document = json.loads(content)
+        if not isinstance(document, dict) or document.get("format") != PROJECT_FORMAT:
+            raise ValueError("This file is not a KA-DSP four-channel project.")
+        first = document.get("channels_1_2")
+        second = document.get("channels_3_4")
+        if not all(isinstance(group, list) for group in (first, second)):
+            raise ValueError("The project requires two groups of DSP words.")
+        return cls.from_pair(cls(tuple(first)), cls(tuple(second)))
+
+    @property
+    def is_project(self) -> bool:
+        return len(self.words) == WORD_COUNT * 2
+
+    @property
+    def has_shared_outputs(self) -> bool:
+        return self.four_outputs and not self.is_project
+
+    def export_pair(self, pair: int) -> Preset:
+        if not (self.is_project and pair in (0, 1)):
+            raise ValueError("Select channels 1 & 2 or 3 & 4 from a four-channel project.")
+        start = pair * WORD_COUNT
+        return Preset(self.words[start:start + WORD_COUNT])
+
+    def project_bytes(self) -> bytes:
+        document = {
+            "format": PROJECT_FORMAT,
+            "channels_1_2": self.export_pair(0).words,
+            "channels_3_4": self.export_pair(1).words,
+        }
+        return (json.dumps(document, separators=(",", ":")) + "\n").encode("ascii")
+
+    @property
+    def paths(self) -> tuple[tuple[int, ...], ...]:
+        if self.is_project:
+            return INDEPENDENT_PATHS
+        return FOUR_OUTPUT_PATHS if self.four_outputs else PATHS
+
+    def edit_paths(self, path: int, linked: bool) -> tuple[int, ...]:
+        companion = path ^ 1
+        if linked or self.paths[path] == self.paths[companion]:
+            return path, companion
+        return (path,)
 
     def to_bytes(self) -> bytes:
+        if self.is_project:
+            raise ValueError("Export a stereo pair to save a four-channel project's EQS data.")
         rows = []
         for word in self.words:
             rows.append("".join(f"{byte:2X}\t" for byte in word.to_bytes(3, "big")))
@@ -240,33 +319,37 @@ class Preset:
         return values[0], values[1], values[2], values[3], values[4]
 
     def copy_path(self, source: int, destination: int) -> Preset:
-        if source not in (0, 1) or destination not in (0, 1):
+        paths = self.paths
+        if not (0 <= source < len(paths) and 0 <= destination < len(paths)):
             raise ValueError("Unknown DSP channel.")
-        if source == destination:
+        if len(paths[source]) != len(paths[destination]):
+            raise ValueError("These outputs have different numbers of EQ sections.")
+        if paths[source] == paths[destination]:
             return self
         words = list(self.words)
-        for start, target in zip(PATHS[source], PATHS[destination]):
+        for start, target in zip(paths[source], paths[destination]):
             words[target:target + 5] = self.words[start:start + 5]
-        return Preset(tuple(words))
+        return replace(self, words=tuple(words))
 
     def edit(self, path: int, band: int, coefficients: Coefficients,
              both_paths: bool = False) -> Preset:
-        if path not in (0, 1) or not 0 <= band < len(PATHS[path]):
+        paths = self.paths
+        if not (0 <= path < len(paths) and 0 <= band < len(paths[path])):
             raise ValueError("Unknown DSP section.")
         quantized = [round(value * SCALE) for value in coefficients]
         if any(not -(1 << 23) <= w < (1 << 23) for w in quantized):
             raise ValueError("The filter exceeds the DSP's 24-bit range.")
         words = list(self.words)
-        for channel in ((0, 1) if both_paths else (path,)):
-            offset = PATHS[channel][band]
+        offsets = {paths[channel][band] for channel in self.edit_paths(path, both_paths)}
+        for offset in offsets:
             words[offset:offset + 5] = [word & 0xFFFFFF for word in quantized]
-        preset = Preset(tuple(words))
-        if not coefficients_are_stable(preset.section(PATHS[path][band])):
+        preset = replace(self, words=tuple(words))
+        if not coefficients_are_stable(preset.section(paths[path][band])):
             raise ValueError("The filter is unstable after quantization.")
         return preset
 
     def curve(self, path: int, frequencies: list[float]) -> list[float]:
-        sections = [self.section(offset) for offset in PATHS[path]]
+        sections = [self.section(offset) for offset in self.paths[path]]
         result = []
         for frequency in frequencies:
             z = cmath.exp(-2j * math.pi * frequency / SAMPLE_RATE)
@@ -279,6 +362,8 @@ class Preset:
         return result
 
     def packets(self) -> list[bytes]:
+        if self.is_project:
+            raise ValueError("Export a stereo pair before transferring EQS data.")
         words = [f"{word:06X}" for word in self.words]
         return [
             (("U040" if index == 64 else f"{index:04X}")

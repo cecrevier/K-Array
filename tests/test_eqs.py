@@ -1,3 +1,5 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
 from ka_studio.eqs import (
@@ -50,6 +52,74 @@ class EqsTests(unittest.TestCase):
         allowed.update(range(PATHS[1][3], PATHS[1][3] + 5))
         changed = {i for i, (old, new) in enumerate(zip(preset.words, both.words)) if old != new}
         self.assertEqual(changed, allowed)
+
+    def test_ka10_10_load_edits_the_shared_output_pair_and_preserves_other_words(self):
+        path = Path(__file__).resolve().parents[1] / "presets/KA10-10/Constructeur-revOD/odKZ+KU.eqs"
+        original = Preset.load(path)
+        self.assertTrue(original.four_outputs)
+        self.assertEqual(tuple(map(len, original.paths)), (9, 9, 4, 4))
+        self.assertEqual(original.paths[0], PATHS[0])
+        self.assertEqual(original.paths[1], PATHS[1])
+        self.assertEqual(original.paths[2], (90, 95, 100, 105))
+        self.assertEqual(original.paths[2], original.paths[3])
+        self.assertFalse(Preset.load(path, four_outputs=False).four_outputs)
+
+        frequencies = [60., 200., 1_000.]
+        self.assertEqual(original.curve(2, frequencies), original.curve(3, frequencies))
+        self.assertNotEqual(original.curve(0, frequencies), original.curve(2, frequencies))
+        gain = Filter(GAIN, gain=-2).coefficients()
+        edited = original.edit(3, 3, gain)
+        self.assertEqual(edited, original.edit(2, 3, gain))
+        self.assertEqual(edited.words[:105], original.words[:105])
+        self.assertEqual(edited.words[110:], original.words[110:])
+        self.assertEqual(edited, Preset.from_bytes(edited.to_bytes(), four_outputs=True))
+
+    def test_ka10_10_link_and_copy_apply_to_independent_main_outputs(self):
+        original = Preset(tuple(range(WORD_COUNT)), four_outputs=True)
+        linked = original.edit(1, 3, Filter(GAIN, gain=2).coefficients(), both_paths=True)
+        self.assertEqual(linked.section(PATHS[0][3]), linked.section(PATHS[1][3]))
+        self.assertEqual(linked.words[90:], original.words[90:])
+        copied = original.copy_path(1, 0)
+        self.assertTrue(copied.four_outputs)
+        self.assertEqual(copied.words[90:], original.words[90:])
+        self.assertEqual(copied.curve(0, [1000.]), original.curve(1, [1000.]))
+        with self.assertRaisesRegex(ValueError, "numbers of EQ sections"):
+            original.copy_path(0, 2)
+
+    def test_independent_project_edits_pairs_separately_and_round_trips(self):
+        first = neutral_preset()
+        second = first.edit(0, 0, Filter(GAIN, gain=-4).coefficients())
+        initial = Preset.from_pair(first, second)
+        self.assertTrue(initial.is_project)
+        self.assertFalse(initial.has_shared_outputs)
+        self.assertEqual(tuple(map(len, initial.paths)), (9, 9, 9, 9))
+        self.assertEqual(initial.export_pair(0), first)
+        self.assertEqual(initial.export_pair(1), second)
+
+        gain = Filter(GAIN, gain=-2).coefficients()
+        solo = initial.edit(3, 2, gain)
+        linked = solo.edit(2, 2, gain, both_paths=True)
+        self.assertEqual(solo.export_pair(0), first)
+        self.assertEqual(linked.export_pair(0), first)
+        self.assertNotEqual(solo.curve(2, [1000.]), linked.curve(2, [1000.]))
+        self.assertEqual(solo.curve(3, [1000.]), linked.curve(3, [1000.]))
+        copied = linked.copy_path(2, 0)
+        self.assertEqual(copied.curve(0, [1000.]), linked.curve(2, [1000.]))
+        self.assertEqual(copied.export_pair(1), linked.export_pair(1))
+        self.assertEqual(copied.export_pair(0).words[90:], first.words[90:])
+        self.assertEqual(linked.export_pair(1).words[90:], second.words[90:])
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "system.kadsp"
+            path.write_bytes(linked.project_bytes())
+            self.assertEqual(Preset.load_project(path), linked)
+            path = Path(folder) / "KA10-10" / "CH3-4-KA10-10-system.EQS"
+            path.parent.mkdir()
+            path.write_bytes(linked.export_pair(1).to_bytes())
+            self.assertEqual(Preset.load(path), linked.export_pair(1))
+        with self.assertRaisesRegex(ValueError, "Export a stereo pair"):
+            linked.to_bytes()
+        with self.assertRaisesRegex(ValueError, "Export a stereo pair"):
+            linked.packets()
 
     def test_serial_payload_preserves_all_words(self):
         preset = Preset(tuple(range(WORD_COUNT)))

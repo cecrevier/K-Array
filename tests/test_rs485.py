@@ -40,6 +40,19 @@ class UploadClient(Client):
 
 
 class SerialTests(unittest.TestCase):
+    def test_four_output_preset_cannot_be_uploaded_to_a_ka10(self):
+        client = UploadClient()
+        preset = Preset(PRESET.words, four_outputs=True)
+        with self.assertRaisesRegex(CommunicationError, "RS-485 upload is unverified"):
+            client.upload(1, preset, BANK, lambda _count: None)
+        self.assertEqual(client.calls, [])
+
+    def test_project_must_be_exported_before_upload(self):
+        client = UploadClient()
+        with self.assertRaisesRegex(CommunicationError, "Export a stereo pair"):
+            client.upload(1, Preset.from_pair(PRESET, PRESET), BANK, lambda _count: None)
+        self.assertEqual(client.calls, [])
+
     def test_fragmented_frame_skips_noise_and_bad_checksum(self):
         reader = FrameReader()
         valid = frame(b"01", b"[", b"2.6.0")

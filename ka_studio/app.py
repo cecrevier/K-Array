@@ -8,17 +8,22 @@ import json
 import os
 from pathlib import Path
 from queue import Empty, SimpleQueue
+from tempfile import NamedTemporaryFile
 import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
 from ka_studio import APP_NAME
 from ka_studio.editor import Equalizer, PANEL, GRAPH, TEXT, MUTED, LINE, ACCENT
-from ka_studio.eqs import Preset
+from ka_studio.eqs import PROJECT_SUFFIX, Preset
 from ka_studio.library import preset_path
 from ka_studio.rs485 import address_for, list_ports, open_client, validate_slot_name
 
 BG = "#111923"
 ASSETS = Path(__file__).resolve().parent / "assets"
+EQS_LAYOUTS = {"Auto layout": None, "KA10 / KA40 · 2 outputs": False, "KA10-10 · 4 outputs": True}
+PAIR_LAYOUT = "Two EQS files · 4 channels"
+EQS_FILETYPES = (("EQS presets", ("*.eqs", "*.EQS")),)
+PROJECT_FILETYPES = (("Four-channel project", "*.kadsp"),)
 
 
 class WriteDialog(simpledialog.Dialog):
@@ -97,6 +102,7 @@ class Studio:
         self.action_status = tk.StringVar()
         self.write_target = tk.StringVar(value="Read first")
         self.filename = tk.StringVar(value="Open an EQS file to see its response.")
+        self.open_layout = tk.StringVar(value="Auto layout")
         self._style()
         self._layout()
         self._refresh_ports()
@@ -205,6 +211,14 @@ class Studio:
         self.save_button.pack(side="right")
         self.open_button = ttk.Button(files, text="Open EQS…", command=self._open_file)
         self.open_button.pack(side="right", padx=5)
+        self.format_box = ttk.Combobox(files, textvariable=self.open_layout, values=(*EQS_LAYOUTS, PAIR_LAYOUT),
+                                       state="readonly", width=23)
+        self.format_box.pack(side="right")
+        self.export_pairs = ttk.Menubutton(files, text="Export EQS")
+        exports = tk.Menu(self.export_pairs, tearoff=False)
+        exports.add_command(label="Channels 1 & 2…", command=lambda: self._export_pair(0))
+        exports.add_command(label="Channels 3 & 4…", command=lambda: self._export_pair(1))
+        self.export_pairs.configure(menu=exports)
         ttk.Label(editor, textvariable=self.filename, style="PanelMuted.TLabel").grid(
             row=1, column=0, sticky="w", pady=(0, 8))
         self.editor = Equalizer(editor, self._sync_file)
@@ -274,8 +288,10 @@ class Studio:
             (self.write_button, ready),
             (self.export_button, bool(self.bank)), (self.open_button, True),
             (self.save_button, self.editor.preset is not None),
+            (self.export_pairs, bool(self.editor.preset and self.editor.preset.is_project)),
         ):
             widget.configure(state="normal" if enabled and not self.busy else "disabled")
+        self.format_box.configure(state="disabled" if self.busy else "readonly")
         self.editor.set_enabled(not self.busy)
 
     def _run(self, operation, message, background=False, success="Amplifier response verified.") -> None:
@@ -414,8 +430,9 @@ class Studio:
         self.editor.load(preset)
 
     def _eqs_to_write(self) -> Preset | None:
-        if self.library_entry is None or self.editor.dirty:
-            return self.editor.preset
+        preset = self.editor.preset
+        if preset and not preset.four_outputs and (self.library_entry is None or self.editor.dirty):
+            return preset
         return None
 
     def _staged_name(self, slot: int) -> str | None:
@@ -501,37 +518,104 @@ class Studio:
     def _open_file(self) -> None:
         if self.editor.dirty and not self._discard():
             return
-        path = filedialog.askopenfilename(parent=self.root,
-            filetypes=(("EQS presets", ("*.eqs", "*.EQS")), ("All files", "*")))
-        if path:
-            try:
-                preset = Preset.load(Path(path))
-            except (OSError, ValueError) as error:
-                messagebox.showerror("EQS", str(error), parent=self.root)
-                return
-            self.library_entry = None
-            self.path = Path(path)
-            self.editor.load(preset)
-
-    def _save_file(self) -> None:
-        path = filedialog.asksaveasfilename(parent=self.root, defaultextension=".EQS",
-            filetypes=(("EQS preset", "*.EQS"),), initialfile=f"{self.path.stem}-edited.EQS")
-        if not path:
+        mode = self.open_layout.get()
+        title = "Choose EQS for channels 1 & 2" if mode == PAIR_LAYOUT else "Open EQS or project"
+        selected = filedialog.askopenfilename(parent=self.root, title=title,
+            filetypes=(("EQS and four-channel projects", ("*.eqs", "*.EQS", "*.kadsp")),
+                       *EQS_FILETYPES, *PROJECT_FILETYPES))
+        if not selected:
             return
+        path = Path(selected)
         try:
-            Path(path).write_bytes(self.editor.preset.to_bytes())
-        except OSError as error:
-            messagebox.showerror("EQS", str(error), parent=self.root)
+            if path.suffix.lower() == PROJECT_SUFFIX:
+                preset = Preset.load_project(path)
+            elif mode == PAIR_LAYOUT:
+                first = Preset.load(path)
+                if first.four_outputs:
+                    raise ValueError("Channels 1 & 2 require a two-channel EQS file.")
+                other = filedialog.askopenfilename(parent=self.root, title="Choose EQS for channels 3 & 4",
+                                                    filetypes=EQS_FILETYPES)
+                if not other:
+                    return
+                preset = Preset.from_pair(first, Preset.load(Path(other)))
+                path = path.with_name(f"{path.stem}-four-channel{PROJECT_SUFFIX}")
+            else:
+                preset = Preset.load(path, four_outputs=EQS_LAYOUTS[mode])
+        except (OSError, ValueError) as error:
+            messagebox.showerror("Open EQS or project", str(error), parent=self.root)
             return
         self.library_entry = None
-        self.path = Path(path)
+        self.path = path
+        self.editor.load(preset)
+
+    def _save_file(self) -> None:
+        preset = self.editor.preset
+        stem = self.path.stem
+        if preset.has_shared_outputs and not stem.casefold().startswith("ka10-10-"):
+            stem = f"KA10-10-{stem}"
+        extension = PROJECT_SUFFIX if preset.is_project else ".EQS"
+        filetypes = PROJECT_FILETYPES if preset.is_project else EQS_FILETYPES
+        selected = filedialog.asksaveasfilename(parent=self.root, defaultextension=extension,
+                                                filetypes=filetypes, initialfile=f"{stem}-edited{extension}")
+        if not selected:
+            return
+        path = Path(selected)
+        if path.suffix.lower() != extension.lower():
+            messagebox.showerror("Save as", f"Use the {extension} extension for this file.", parent=self.root)
+            return
+        data = preset.project_bytes() if preset.is_project else preset.to_bytes()
+        if not self._write_file(path, data):
+            return
+        self.library_entry = None
+        self.path = path
         self.editor.mark_saved()
         self._sync_file()
 
+    def _export_pair(self, pair: int) -> None:
+        preset = self.editor.preset
+        if not (preset and preset.is_project):
+            return
+        channels = ("1-2", "3-4")[pair]
+        selected = filedialog.asksaveasfilename(parent=self.root, title=f"Export channels {channels} as EQS",
+            defaultextension=".EQS", filetypes=EQS_FILETYPES, initialfile=f"CH{channels}-{self.path.stem}.EQS")
+        if not selected:
+            return
+        path = Path(selected)
+        if path.suffix.lower() != ".eqs":
+            messagebox.showerror("Export EQS", "Use the .EQS extension.", parent=self.root)
+            return
+        if self._write_file(path, preset.export_pair(pair).to_bytes()):
+            self.action_status.set(f"Channels {channels} exported to {path.name}.")
+
+    def _write_file(self, path: Path, content: bytes) -> bool:
+        temporary = None
+        try:
+            with NamedTemporaryFile(dir=path.parent, delete=False) as destination:
+                temporary = Path(destination.name)
+                destination.write(content)
+            temporary.replace(path)
+        except OSError as error:
+            messagebox.showerror("Save file", str(error), parent=self.root)
+            return False
+        finally:
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
+        return True
+
     def _sync_file(self) -> None:
+        preset = self.editor.preset
+        if preset and preset.is_project:
+            if not self.export_pairs.winfo_manager():
+                self.export_pairs.pack(side="right", before=self.format_box, padx=(0, 5))
+        else:
+            self.export_pairs.pack_forget()
         if self.path:
             source = "Library EQS  ·  " if self.library_entry is not None else ""
-            self.filename.set(source + self.path.name + ("  ·  Edited" if self.editor.dirty else ""))
+            layout = ""
+            if preset and preset.four_outputs:
+                layout = "  ·  4 independent channels" if preset.is_project else "  ·  4 outputs · Offline"
+            edited = "  ·  Edited" if self.editor.dirty else ""
+            self.filename.set(source + self.path.name + layout + edited)
         elif self.library_entry is not None:
             self.filename.set(f"No library EQS for slot {self.library_entry[0]:02}. Use Open EQS…")
         else:

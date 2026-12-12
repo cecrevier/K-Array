@@ -197,6 +197,20 @@ Select the adapter in **USB serial port**. Its name often starts with `/dev/cu.u
 
 [Biquad formulas](https://www.w3.org/TR/audio-eq-cookbook/) · [Linkwitz active filters](https://www.linkwitzlab.com/filters.htm)
 
+### Four independent channels across two stereo EQS files
+
+1. Select **Two EQS files · 4 channels** beside **Open EQS…** and open a two-channel EQS for **Channels 1 & 2**. Choose a second two-channel EQS for **Channels 3 & 4** when prompted. You can select the same file twice to start with matching settings.
+2. Use the channel menu to view one channel, **Channels 1 & 2**, **Channels 3 & 4**, or **All channels**. Each channel has its own nine EQ sections. **Link selected pair** applies edits to the selected channel and its partner. **Copy channel** copies EQ sections between any two channels.
+3. Use **Save as…** to save a single `.kadsp` project. Reopen it through **Open EQS…**. Use **Export EQS** to export either pair as a two-channel EQS for its own stereo destination. The project preserves the other DSP words from each source file.
+
+### Four-output EQS editing for KA10-10
+
+Open a [KA10-10 factory EQS file](presets/KA10-10/) and choose **All channels**, one of the two pairs, or a single channel. **Auto layout** recognizes the archived KA10-10 file naming convention. For other file names, select **KA10-10 · 4 outputs** before clicking **Open EQS…**. The legacy EQS file itself carries no model identifier.
+
+Channels 1 and 2 each have nine editable EQ sections and can be linked or copied. Channels 3 and 4 show the same four-section EQ from the factory file layout for the summed outputs. An edit to either shared output appears on both. The response graph represents those editable sections. [KA10, KA40 and KA10-10 output wiring](https://www.fullcompass.com/common/files/16644-Manual.pdf#page=4)
+
+**Save as…** exports the edited EQS locally. The 195-word file structure is preserved, including the original routing and protection data outside the editable sections. RS-485 upload for the KA10-10 still needs hardware verification.
+
 ## Hardware limits
 
 The graph calculates the local EQS response at 48 kHz as you edit. DSP coefficient readback and continuous updates during playback remain unverified on KA10 firmware 2.6.0. **Write** sends a preset in a separate operation. An `MXV` response enables read-only operation, with editing and file saving available locally.
