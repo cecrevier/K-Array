@@ -7,7 +7,7 @@ from ka_studio.library import preset_path
 class LibraryTests(unittest.TestCase):
     def test_bank_names_resolve_to_distinct_loadable_files(self):
         expected = {
-            " ku210 ": "KU210-4ohm-KA10-plus10dB-ESSAI-BANC.EQS",
+            " ku210 ": "KU210-4ohm-KA10.EQS",
             "KK102": "pdKK102.eqs",
             "KL18": "pbKL18.EQS",
         }

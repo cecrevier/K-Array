@@ -4,11 +4,9 @@
 
 | Loudspeaker | Files | Source |
 | --- | --- | --- |
-| KU210 at 4 Ω | [Initial bench preset](KU210/KU210-4ohm-KA10-ESSAI-BANC.EQS), [+2 dB](KU210/KU210-4ohm-KA10-plus2dB.EQS), [+6 dB](KU210/KU210-4ohm-KA10-plus6dB-ESSAI-BANC.EQS), [+9 dB](KU210/KU210-4ohm-KA10-plus9dB-ESSAI-BANC.EQS), [+10 dB](KU210/KU210-4ohm-KA10-plus10dB-ESSAI-BANC.EQS), [+12 dB](KU210/KU210-4ohm-KA10-plus12dB-ESSAI-BANC.EQS) | Custom bench presets. +10 dB was the last setting requested. Gain suffixes match the original filenames. |
+| KU210 at 4 Ω | [KU210 4 Ω EQS](KU210/KU210-4ohm-KA10.EQS) | Custom KA10 preset for the KU210 wired at 4 Ω. |
 | KK102 | [pdKK102.eqs](Constructeur-revPD/pdKK102.eqs) | Manufacturer preset for KA10 revPD and KK102 at 8 Ω. The file used on the Mac matches the vendor archive. |
 | KL18 | [pbKL18.EQS](Constructeur-revPB/pbKL18.EQS) | Manufacturer preset for KA10 revPB. The file used on the Mac matches the vendor archive. |
-
-The KU210 gain variants are bench presets. Output power and the limiter threshold require a separate measurement.
 
 ## Original preset bank
 

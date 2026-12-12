@@ -20,20 +20,17 @@ The application binaries are unsigned. The source package requires Python 3.9 or
 
 ## Preset catalog
 
-Browse **160 factory EQS files** from the archived K-array preset collection and **six custom KU210 4 Ω variants**. Open a file and use **Download raw file** on GitHub to save the EQS. Match the amplifier model and preset revision before writing to hardware.
+Browse **160 factory EQS files** from the archived K-array preset collection and the **KU210 4 Ω preset** for the KA10. Open a file and use **Download raw file** on GitHub to save the EQS. Match the amplifier model and preset revision before writing to hardware.
 
 | KA10 setup | EQS files |
 | --- | --- |
-| KU210 at 4 Ω, bench presets | [Initial bench preset](presets/KA10/KU210/KU210-4ohm-KA10-ESSAI-BANC.EQS) · [+2 dB](presets/KA10/KU210/KU210-4ohm-KA10-plus2dB.EQS) · [+6 dB](presets/KA10/KU210/KU210-4ohm-KA10-plus6dB-ESSAI-BANC.EQS) · [+9 dB](presets/KA10/KU210/KU210-4ohm-KA10-plus9dB-ESSAI-BANC.EQS) · [+10 dB](presets/KA10/KU210/KU210-4ohm-KA10-plus10dB-ESSAI-BANC.EQS) · [+12 dB](presets/KA10/KU210/KU210-4ohm-KA10-plus12dB-ESSAI-BANC.EQS) |
+| KU210 at 4 Ω | [KU210 4 Ω EQS](presets/KA10/KU210/KU210-4ohm-KA10.EQS) |
 | KK102, factory rev PD | [pdKK102.eqs](presets/KA10/Constructeur-revPD/pdKK102.eqs) |
 | KL18, factory rev PB | [pbKL18.EQS](presets/KA10/Constructeur-revPB/pbKL18.EQS) |
 
-The KU210 gain labels identify bench versions. Output power and limiter thresholds require a separate measurement.
+### Original KA10 preset bank
 
-<details>
-<summary>Original KA10 inventory · 16 slots</summary>
-
-Factory file matches use the names and configurations in the original inventory. Exact matches with the DSP coefficients stored in the amplifier remain unverified.
+The bank originally contained 16 slots. The links below point to the 15 archived factory EQS files matched by name and speaker configuration. The inventory recorded the slot names. Exact DSP coefficient matches remain unverified.
 
 | Inventory slot | Name read from the amplifier | KA10 manufacturer preset |
 | --- | --- | --- |
@@ -54,9 +51,7 @@ Factory file matches use the names and configurations in the original inventory.
 | 15 | K52+KS | [pdK52KKS.eqs](presets/KA10/Constructeur-revPD/pdK52KKS.eqs) |
 | 16 | K52+M2 | [pdK52M12.eqs](presets/KA10/Constructeur-revPD/pdK52M12.eqs) |
 
-[Original inventory and source notes](presets/KA10/)
-
-</details>
+[Original inventory](presets/KA10/inventaire-avant-modifications.txt) · [Source notes](presets/KA10/)
 
 <details>
 <summary>KA10 · 54 factory files</summary>
@@ -169,7 +164,7 @@ Select the adapter in **USB serial port**. Its name often starts with `/dev/cu.u
 | Control | What it does |
 | --- | --- |
 | **Read** | Reads the amplifier’s 16 slot names, active slot, firmware and protection status. |
-| **Select a slot** | Loads its matching local **Library EQS** if available. The library includes the original bank inventory, factory presets such as KK102 and KL18, and custom KU210 presets for 4 Ω. KU210 opens the +10 dB bench variant. Other gain versions are available as files. |
+| **Select a slot** | Loads its matching local **Library EQS** if available. The library includes the original bank inventory, factory presets such as KK102 and KL18, and a KU210 preset for 4 Ω. |
 | **Open EQS…** | Loads a local file with or without an amplifier connected. A manually opened file stays in the editor while you select a destination. Double-click a bank row to switch back to the matching library file. |
 | **Save as…** | Saves an editable EQS file. The graph draws the last saved response as thin reference curves while you make changes. |
 | **Edit name…** | Stages a new label of up to five ASCII characters for the selected slot. |

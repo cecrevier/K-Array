@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 FILES = {
-    "KU210": "KU210/KU210-4ohm-KA10-plus10dB-ESSAI-BANC.EQS",
+    "KU210": "KU210/KU210-4ohm-KA10.EQS",
     "KL18": "Constructeur-revPB/pbKL18.EQS",
     **{
         name: f"Constructeur-revPD/{filename}"
