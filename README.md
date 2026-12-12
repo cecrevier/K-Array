@@ -30,9 +30,9 @@ Browse **160 factory EQS files** from the archived K-array preset collection and
 
 ### Original KA10 preset bank
 
-The bank originally contained 16 slots. The links below point to the 15 archived factory EQS files matched by name and speaker configuration. The inventory recorded the slot names. Exact DSP coefficient matches remain unverified.
+The bank originally contained 16 slots. Fifteen factory EQS files were matched by name and speaker configuration. Slot 13 uses the KA10 rev PD factory choice, KP52. The original inventory recorded KMT18P in that slot. Exact DSP coefficient matches remain unverified.
 
-| Inventory slot | Name read from the amplifier | KA10 manufacturer preset |
+| Slot | Preset | KA10 manufacturer preset |
 | --- | --- | --- |
 | 01 | KZ | [pdKZ10.eqs](presets/KA10/Constructeur-revPD/pdKZ10.eqs) |
 | 02 | KZ+KU | [pdKZ+KU.eqs](presets/KA10/Constructeur-revPD/pdKZ+KU.eqs) |
@@ -46,7 +46,7 @@ The bank originally contained 16 slots. The links below point to the 15 archived
 | 10 | KU36 | [pdKU36.eqs](presets/KA10/Constructeur-revPD/pdKU36.eqs) |
 | 11 | KK52 | [pdKK52.eqs](presets/KA10/Constructeur-revPD/pdKK52.eqs) |
 | 12 | KK102 | [pdKK102.eqs](presets/KA10/Constructeur-revPD/pdKK102.eqs) |
-| 13 | KMT18P | No standalone KMT18P file for the KA10 was found. The vendor archive lists KP52 for this slot and includes [rdKMT18P.eqs for the KA40 rev RD](presets/KA40/Constructeur-revRD/rdKMT18P.eqs). |
+| 13 | KP52 | [pdKP52.eqs](presets/KA10/Constructeur-revPD/pdKP52.eqs) |
 | 14 | K52+KU | [pdK52KU.eqs](presets/KA10/Constructeur-revPD/pdK52KU.eqs) |
 | 15 | K52+KS | [pdK52KKS.eqs](presets/KA10/Constructeur-revPD/pdK52KKS.eqs) |
 | 16 | K52+M2 | [pdK52M12.eqs](presets/KA10/Constructeur-revPD/pdK52M12.eqs) |

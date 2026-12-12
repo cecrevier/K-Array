@@ -10,9 +10,9 @@
 
 ## Original preset bank
 
-The [original KA10 inventory](inventaire-avant-modifications.txt) records the names and locations of all 16 slots before editing. The table matches 15 names to manufacturer files in the KA10 revPD folder of `presets_amps_2013_03.zip` using its two-page KA10 revPD preset chart. Matches are based on the names and configurations. Exact DSP coefficient matches with the original amplifier memory remain unverified.
+The [original KA10 inventory](inventaire-avant-modifications.txt) records the names and locations of all 16 slots before editing. Fifteen names were matched to factory files in `presets_amps_2013_03.zip` using its KA10 rev PD preset chart. The inventory records KMT18P at slot 13. The table uses KP52 there, following the factory chart for the KA10 rev PD. Exact DSP coefficient matches remain unverified.
 
-| Inventory slot | Name read from the amplifier | KA10 manufacturer preset |
+| Slot | Preset | KA10 manufacturer preset |
 | --- | --- | --- |
 | 01 | KZ | [pdKZ10.eqs](Constructeur-revPD/pdKZ10.eqs) |
 | 02 | KZ+KU | [pdKZ+KU.eqs](Constructeur-revPD/pdKZ+KU.eqs) |
@@ -26,7 +26,7 @@ The [original KA10 inventory](inventaire-avant-modifications.txt) records the na
 | 10 | KU36 | [pdKU36.eqs](Constructeur-revPD/pdKU36.eqs) |
 | 11 | KK52 | [pdKK52.eqs](Constructeur-revPD/pdKK52.eqs) |
 | 12 | KK102 | [pdKK102.eqs](Constructeur-revPD/pdKK102.eqs) |
-| 13 | KMT18P | No standalone KMT18P file for the KA10 was found. The vendor archive lists KP52 for this slot and includes a KMT18P file for the KA40. |
+| 13 | KP52 | [pdKP52.eqs](Constructeur-revPD/pdKP52.eqs) |
 | 14 | K52+KU | [pdK52KU.eqs](Constructeur-revPD/pdK52KU.eqs) |
 | 15 | K52+KS | [pdK52KKS.eqs](Constructeur-revPD/pdK52KKS.eqs) |
 | 16 | K52+M2 | [pdK52M12.eqs](Constructeur-revPD/pdK52M12.eqs) |
